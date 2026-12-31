@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1a">
+<title>JARVIS — Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1a;--panel:#101a2d;--line:#203552;--cyan:#61e7ff;--muted:#9eb2ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 10%,#152d4a 0,#080d1a 52%);color:#eef8ff;font:16px system-ui,Arial,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:22px 16px 36px}.top{display:flex;justify-content:space-between;align-items:center}.tag{font-size:12px;letter-spacing:2px;color:var(--cyan)}h1{font-size:30px;letter-spacing:5px;margin:4px 0}.sub{color:var(--muted);font-size:13px}
+.orb-wrap{display:grid;place-items:center;padding:24px 0 18px}.orb{width:166px;height:166px;border-radius:50%;border:1px solid #5fe8ff88;background:radial-gradient(circle at 40% 35%,#9af4ff,#2478a8 24%,#102c50 56%,#07111f 72%);box-shadow:0 0 28px #2ccfff66, inset 0 0 25px #baf8ff55;position:relative}.orb:before,.orb:after{content:"";position:absolute;inset:-13px;border:1px solid #61e7ff55;border-radius:50%;animation:pulse 3s infinite}.orb:after{inset:-25px;animation-delay:1.2s}@keyframes pulse{50%{transform:scale(1.07);opacity:.3}}
+.status{text-align:center;color:var(--cyan);font-size:13px;letter-spacing:1px;min-height:22px}
+.panel{background:#101a2ddd;border:1px solid var(--line);border-radius:18px;padding:15px;margin:14px 0;box-shadow:0 10px 30px #0004}.chat{height:230px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{padding:10px 12px;border-radius:13px;max-width:88%;line-height:1.4;white-space:pre-wrap}.bot{background:#172b43;border:1px solid #244967;align-self:flex-start}.user{background:#16465b;align-self:flex-end}.label{font-size:11px;color:var(--cyan);margin-bottom:3px}
+.controls{display:flex;gap:9px;align-items:center}.controls input{min-width:0;flex:1;background:#07111f;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;font:inherit}.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:700;background:#1b6682;color:white}.mic{width:100%;padding:15px;border-radius:14px;background:linear-gradient(90deg,#146a88,#264a94);font-size:16px}.secondary{background:#1a2a40;border:1px solid var(--line)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid button{min-height:48px}.small{font-size:12px;color:var(--muted);line-height:1.5}.remrow{display:flex;gap:8px;align-items:center;margin-top:8px}.remrow input{flex:1;min-width:0;background:#07111f;border:1px solid var(--line);border-radius:10px;padding:10px;color:white}.foot{text-align:center;color:#7891ab;font-size:11px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><div class="tag">PERSONAL AI INTERFACE</div><h1>J.A.R.V.I.S.</h1><div class="sub">Your mobile assistant prototype</div></div><div class="tag">ONLINE ●</div></div>
+ <div class="orb-wrap"><div class="orb"></div><div class="status" id="status">SYSTEM READY</div></div>
+ <section class="panel"><div class="label">CONVERSATION</div><div class="chat" id="chat"><div class="msg bot">Assalamualaikum! Main JARVIS hoon. Hindi ya Urdu mein baat karo. Mic dabao ya neeche message likho.</div></div>
+  <div class="controls" style="margin-top:12px"><input id="text" placeholder="Yahan message likho..." autocomplete="off"><button class="btn" id="send">Send</button></div>
+  <button class="btn mic" id="mic" style="margin-top:10px">🎙️ Tap to speak</button>
+ </section>
+ <section class="panel"><div class="label">QUICK COMMANDS</div><div class="grid">
+  <button class="btn secondary" data-cmd="What time is it?">🕒 Time</button>
+  <button class="btn secondary" data-cmd="Tell me a joke">😄 Joke</button>
+  <button class="btn secondary" data-cmd="Who are you?">🤖 About JARVIS</button>
+  <button class="btn secondary" data-cmd="Help">❔ Help</button>
+ </div></section>
+ <section class="panel"><div class="label">REMINDER</div><div class="small">Reminder isi page ke khule rehne par alert karega.</div>
+  <div class="remrow"><input id="remText" placeholder="Reminder, e.g. Study"><input id="remMins" type="number" min="1" max="1440" value="5" style="max-width:82px"><button class="btn" id="addRem">Add</button></div>
+  <div class="small" id="remStatus" style="margin-top:9px">No active reminders.</div>
+ </section>
+ <div class="foot">JARVIS demo • Voice features depend on your browser and available device voices.</div>
+</main>
+<script>
+const chat=document.getElementById('chat'),statusEl=document.getElementById('status');
+function add(text,who='bot'){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function speak(text){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';const vs=speechSynthesis.getVoices();const female=vs.find(v=>/female|zira|heera|google.*hindi/i.test(v.name));if(female)u.voice=female;u.rate=0.96;u.pitch=1.08;speechSynthesis.speak(u)}
+function reply(q){const s=q.toLowerCase();let a;
+ if(/time|samay|waqt|kitne baje/.test(s))a='Abhi '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+' ho rahe hain.';
+ else if(/date|tareekh|aaj ka din/.test(s))a='Aaj '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' hai.';
+ else if(/who are you|kaun ho|apna intro|about jarvis/.test(s))a='Main JARVIS hoon, tumhara mobile assistant prototype. Main voice input, bolkar jawab aur simple reminders support karta hoon.';
+ else if(/joke|mazak|chutkula/.test(s))a='Teacher: Wi-Fi ka full form? Student: Wife se zyada connection, aur password phir bhi nahi milta!';
+ else if(/help|madad|commands/.test(s))a='Tum time, date, joke pooch sakte ho, ya reminder set kar sakte ho. General AI chat ke liye abhi online AI service connect karni padegi.';
+ else if(/hello|hi|salam|assalam/.test(s))a='Wa alaikum assalam! Batao, kya karna hai?';
+ else if(/thank|shukriya|thanks/.test(s))a='Khushi hui madad karke!';
+ else a='Maine tumhari baat sun li: “'+q+'”. Is demo mein abhi limited commands hain; full AI conversation ke liye secure AI connection add karna hoga.';
+ add(a);speak(a)}
+function send(){const el=document.getElementById('text'),q=el.value.trim();if(!q)return;add(q,'user');el.value='';reply(q)}
+document.getElementById('send').onclick=send;document.getElementById('text').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{add(b.dataset.cmd,'user');reply(b.dataset.cmd)});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=document.getElementById('mic');let listening=false;
+if(SR){
+ const rec=new SR();rec.lang='hi-IN';rec.interimResults=false;rec.maxAlternatives=1;
+ mic.onclick=()=>{
+  if(listening){try{rec.stop()}catch(e){};return}
+  try{rec.start();mic.textContent='🎙️ Listening… tap to stop';statusEl.textContent='STARTING MICROPHONE…'}
+  catch(e){statusEl.textContent='MIC COULD NOT START — close other mic apps and reload this page';}
+ };
+ rec.onstart=()=>{listening=true;statusEl.textContent='LISTENING… SPEAK NOW';mic.textContent='🎙️ Listening… tap to stop'};
+ rec.onresult=e=>{const q=e.results[0][0].transcript;document.getElementById('text').value=q;add(q,'user');reply(q)};
+ rec.onerror=e=>{listening=false;mic.textContent='🎙️ Tap to speak';statusEl.textContent='MIC ERROR: '+(e.error||'unknown')+' — check Chrome microphone permission'};
+ rec.onend=()=>{listening=false;mic.textContent='🎙️ Tap to speak';statusEl.textContent='SYSTEM READY'};
+}else{
+ mic.onclick=()=>{statusEl.textContent='VOICE INPUT NOT SUPPORTED HERE — open this file directly in Google Chrome';alert('Voice input is not supported in this browser view. Open the HTML file with Google Chrome.')};
+} 
+let timers=[];document.getElementById('addRem').onclick=()=>{const t=document.getElementById('remText').value.trim()||'Your reminder';const m=Math.max(1,Math.min(1440,Number(document.getElementById('remMins').value)||5));const id=setTimeout(()=>{alert('JARVIS reminder: '+t);speak('Reminder. '+t)},m*60000);timers.push(id);document.getElementById('remStatus').textContent='Reminder set: '+t+' in '+m+' minute(s). Keep this page open.';};
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body>
+</html>
